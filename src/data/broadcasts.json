@@ -1,0 +1,250 @@
+{
+  "metadata": {
+    "source": "https://live.ecomm-data.com/assignment",
+    "collectedAt": "2026-07-18T12:45:16.159Z"
+  },
+  "live": [
+    {
+      "id": "2461d08c64561e619b05795679543d3a",
+      "rank": 1,
+      "title": "✨모모래빗 여름낮밤기저귀 핫딜 앵콜 LIVE✨",
+      "channel": "네이버쇼핑LIVE",
+      "category": "출산/육아",
+      "broadcastAt": "2607182100",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 17
+    },
+    {
+      "id": "d933914dad582fd0f1ba6dcb2b2e7bc4",
+      "rank": 2,
+      "title": "[베스트어워즈] 파세코 26년 신제품 창문형에어컨 최대 22만원 할인",
+      "channel": "네이버쇼핑LIVE",
+      "category": "디지털/가전",
+      "broadcastAt": "2607182000",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 28
+    },
+    {
+      "id": "e3534dd270cbcc8ffe5c572148d16bf6",
+      "rank": 3,
+      "title": "오야니&핏플랍 연합전🌴 썸머 바캉스 세일! 최대 50%OFF",
+      "channel": "CJ온스타일",
+      "category": "패션잡화",
+      "broadcastAt": "2607182100",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 57
+    },
+    {
+      "id": "ec47a1ac09b8772aec599c3af3578c4e",
+      "rank": 4,
+      "title": "[LG 가전 고객 감사 대축제] 최대 30% 할인!",
+      "channel": "GS SHOP 라이브",
+      "category": "디지털/가전",
+      "broadcastAt": "2607182100",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 20
+    },
+    {
+      "id": "f4a1374cceff815af956e4f9839dd933",
+      "rank": 5,
+      "title": "[AI]⭐에어케어⭐ 삼성이 선물하는 스마트 라이프",
+      "channel": "네이버쇼핑LIVE",
+      "category": "디지털/가전",
+      "broadcastAt": "2607182000",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 52
+    },
+    {
+      "id": "92b44a3394be25b786d5e2bf502f42b8",
+      "rank": 6,
+      "title": "신일X디지털가전페스타 ⚡할인 ~50%+추가적립 1%⚡",
+      "channel": "네이버쇼핑LIVE",
+      "category": "디지털/가전",
+      "broadcastAt": "2607182100",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 42
+    },
+    {
+      "id": "86e87f5295b93e25ab291c26d83d409d",
+      "rank": 7,
+      "title": "[AI라이브] 🏡TV,사운드바,공청기, 오늘 다솜에서 가전 다품목!",
+      "channel": "네이버쇼핑LIVE",
+      "category": "디지털/가전",
+      "broadcastAt": "2607182000",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 40
+    },
+    {
+      "id": "43add0b74e1d017cbc5e252adb091755",
+      "rank": 8,
+      "title": "[AI라이브] 캐리어 에어컨으로 시원하게, 제습기로 쾌적하게!",
+      "channel": "네이버쇼핑LIVE",
+      "category": "디지털/가전",
+      "broadcastAt": "2607182000",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 18
+    },
+    {
+      "id": "2c1d9a08001c20aee996ffb7331321c8",
+      "rank": 9,
+      "title": "[AI라이브] 삼성 가전 ☘️☘ 세탁기 건조기 콤보",
+      "channel": "네이버쇼핑LIVE",
+      "category": "디지털/가전",
+      "broadcastAt": "2607182000",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 30
+    },
+    {
+      "id": "0525194368da8c09e60a143a3d2effef",
+      "rank": 10,
+      "title": "Live추가적립💚 빨래는 세탁건조기, 습기는 제습기로 한 방에!",
+      "channel": "네이버쇼핑LIVE",
+      "category": "디지털/가전",
+      "broadcastAt": "2607182059",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 38
+    }
+  ],
+  "homeShopping": [
+    {
+      "id": "6d57b98a78d9817bccdfb1b026cfea68",
+      "rank": 1,
+      "title": "[현대홈쇼핑x롯데관광][한국출발]한중일 크루즈 5박6일",
+      "channel": "현대홈쇼핑",
+      "category": "여가/생활편의",
+      "broadcastAt": "202607182130",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 1
+    },
+    {
+      "id": "1ba241aab08ffd2c95efadd1e3c3a1d7",
+      "rank": 2,
+      "title": "마이어제빵기",
+      "channel": "NS홈쇼핑",
+      "category": "디지털/가전",
+      "broadcastAt": "202607182040",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 2
+    },
+    {
+      "id": "582b4a12286cabf26bd508653c9b312f",
+      "rank": 3,
+      "title": "[이승연쇼PICK] 멀티스트라이프 선염타월 20P",
+      "channel": "CJ온스타일 플러스",
+      "category": "생활/건강",
+      "broadcastAt": "202607182045",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 2
+    },
+    {
+      "id": "07fde4ee60b3e1ba8ee759e4b7a6e333",
+      "rank": 4,
+      "title": "26SS 여성 트리플 셋업 3종 (B608W)",
+      "channel": "SK스토아",
+      "category": "패션의류",
+      "broadcastAt": "202607182121",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 4
+    },
+    {
+      "id": "3065a5e9f19cfd5b523765ba44f07cf5",
+      "rank": 5,
+      "title": "[신세계단독] 게스(GUESS) 드로즈 8종+ 썸머팬츠1종",
+      "channel": "신세계쇼핑",
+      "category": "패션의류",
+      "broadcastAt": "202607182125",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 1
+    },
+    {
+      "id": "ea21220c38d25db5d09b16d709968fd2",
+      "rank": 6,
+      "title": "26SS 밀레골프 트리코트 반팔티 5종 (남여공용)",
+      "channel": "신세계쇼핑",
+      "category": "패션의류",
+      "broadcastAt": "202607182125",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 40
+    },
+    {
+      "id": "a0aa88039885e943f42a1f4e5761b3d7",
+      "rank": 7,
+      "title": "[런칭139,900원] 플레이텍스 아이디얼포스쳐 브라팬티 4세트",
+      "channel": "GS홈쇼핑",
+      "category": "패션의류",
+      "broadcastAt": "202607182135",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 2
+    },
+    {
+      "id": "91010bbcaaee6cb20d8671ceb78220d1",
+      "rank": 8,
+      "title": "닥터벨트 에어핏 척추견인 근육통완화 의료기기",
+      "channel": "쇼핑엔티",
+      "category": "디지털/가전",
+      "broadcastAt": "202607182134",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 1
+    },
+    {
+      "id": "e52b661f2fa2cb81adf44b5bbe93d33a",
+      "rank": 9,
+      "title": "휴롬 착즙기 H420 원액기 주서기 녹즙기",
+      "channel": "GS홈쇼핑 마이샵",
+      "category": "디지털/가전",
+      "broadcastAt": "202607182138",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 1
+    },
+    {
+      "id": "d3bc54d2d02acc2b271dafa20ff7113b",
+      "rank": 10,
+      "title": "테이핑테크_무릎보호대(7세대)",
+      "channel": "KT알파쇼핑",
+      "category": "스포츠/레저",
+      "broadcastAt": "202607182138",
+      "audienceMetric": null,
+      "salesCount": null,
+      "revenue": null,
+      "productCount": 2
+    }
+  ]
+}
