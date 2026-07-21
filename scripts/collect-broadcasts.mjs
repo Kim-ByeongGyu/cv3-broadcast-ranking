@@ -1,109 +1,140 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
+import { loadEnvFile } from 'node:process'
 import { fileURLToPath } from 'node:url'
+import { LIVE_PLATFORM_NAMES } from './live-platform-names.mjs'
 
+const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SOURCE_URL = 'https://live.ecomm-data.com/assignment'
-const OUTPUT_PATH = resolve(
-  dirname(fileURLToPath(import.meta.url)),
-  '../src/data/broadcasts.json',
-)
+const API_BASE_URL = 'https://live.ecomm-data.com/api'
+const OUTPUT_PATH = resolve(PROJECT_ROOT, 'src/data/broadcasts.json')
+const ENV_PATH = resolve(PROJECT_ROOT, '.env.local')
 const MAX_BROADCASTS = 10
-
-const platformNames = {
-  naver: '네이버쇼핑LIVE',
-  cjonstyle: 'CJ온스타일',
-  gsshop: 'GS SHOP 라이브',
-  gongyoung: '공영라방',
-  hmall: '현대Hmall 쇼라',
-}
-
-const liveCategoryNames = {
-  50000090: '디지털/가전',
-  50000096: '디지털/가전',
-  50000105: '가구/인테리어',
-  50000109: '가구/인테리어',
-  50000116: '출산/육아',
-  50000149: '식품',
-  50000151: '디지털/가전',
-  50000160: '식품',
-  50000167: '패션의류',
-  50000173: '패션잡화',
-  50000205: '디지털/가전',
-  50000208: '디지털/가전',
-  50000210: '디지털/가전',
-  50000212: '디지털/가전',
-  50000213: '디지털/가전',
-}
+const DEFAULT_USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36'
 
 function assert(condition, message) {
   if (!condition) throw new Error(message)
 }
 
-async function fetchPageProps(type) {
-  const url = type === 'hs' ? `${SOURCE_URL}?type=hs` : SOURCE_URL
-  const response = await fetch(url, {
-    headers: { 'user-agent': 'cv3-broadcast-ranking-data-collector/1.0' },
-  })
-
-  assert(response.ok, `${url} 요청 실패: HTTP ${response.status}`)
-
-  const html = await response.text()
-  const match = html.match(
-    /<script id="__NEXT_DATA__" type="application\/json">(?<json>.*?)<\/script>/s,
-  )
-
-  assert(match?.groups?.json, `${url}에서 __NEXT_DATA__를 찾지 못했습니다.`)
-
-  const pageProps = JSON.parse(match.groups.json).props?.pageProps
-  assert(pageProps?.type === type, `${url}의 방송 유형이 예상과 다릅니다.`)
-  assert(Array.isArray(pageProps.list), `${url}의 방송 목록 형식이 올바르지 않습니다.`)
-  assert(
-    pageProps.list.length >= MAX_BROADCASTS,
-    `${url}의 방송이 ${MAX_BROADCASTS}개보다 적습니다.`,
-  )
-
-  return pageProps
+function requireString(value, field) {
+  assert(typeof value === 'string' && value.trim(), `${field} 값이 없습니다.`)
+  return value.trim()
 }
 
-function normalizeLive(item, index) {
-  const channel = platformNames[item.platform_id]
-  const category = liveCategoryNames[item.cid]
+function requireNumber(value, field) {
+  assert(typeof value === 'number' && Number.isFinite(value), `${field} 값이 숫자가 아닙니다.`)
+  return value
+}
 
-  assert(item.objectID && item.title, `라방 ${index + 1}위의 필수 정보가 없습니다.`)
-  assert(channel, `알 수 없는 라방 플랫폼입니다: ${item.platform_id}`)
-  assert(category, `알 수 없는 라방 분류입니다: ${item.cid} (${item.title})`)
+function requireDateTime(value, field, pattern) {
+  const text = String(value ?? '')
+  assert(pattern.test(text), `${field} 형식이 올바르지 않습니다: ${text || '(빈 값)'}`)
+  return text
+}
 
-  return {
-    id: item.objectID,
-    rank: index + 1,
-    title: item.title.trim(),
-    channel,
-    category,
-    broadcastAt: item.datetime_start,
-    audienceMetric: item.visit_cnt,
-    salesCount: item.sales_cnt,
-    revenue: item.sales_amt,
-    productCount: item.product_cnt,
+function loadCookie() {
+  try {
+    loadEnvFile(ENV_PATH)
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+
+  return requireString(
+    process.env.LABANG_COOKIE,
+    'LABANG_COOKIE (.env.local에 로그인된 요청의 Cookie 헤더를 입력해 주세요)',
+  )
+}
+
+function loadUserAgent() {
+  // 라방바는 로그인 세션을 요청 브라우저의 User-Agent와 함께 판정합니다.
+  return process.env.LABANG_USER_AGENT?.trim() || DEFAULT_USER_AGENT
+}
+
+/** 인증 정보와 공통 헤더를 한곳에 모아 API 호출부를 단순하게 유지합니다. */
+function createApiClient(cookie, userAgent) {
+  return async function request(path, body = {}) {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: cookie,
+        Origin: 'https://live.ecomm-data.com',
+        Referer: SOURCE_URL,
+        'User-Agent': userAgent,
+      },
+      body: JSON.stringify(body),
+    })
+
+    if (!response.ok) {
+      throw new Error(`내부 API 요청 실패: ${path} (HTTP ${response.status})`)
+    }
+
+    try {
+      return await response.json()
+    } catch {
+      throw new Error(`내부 API 응답이 JSON 형식이 아닙니다: ${path}`)
+    }
   }
 }
 
-function normalizeHomeShopping(item, index) {
-  assert(item.hsshow_id && item.hsshow_title, `홈쇼핑 ${index + 1}위의 필수 정보가 없습니다.`)
-  assert(item.platform_name, `홈쇼핑 ${index + 1}위의 채널 정보가 없습니다.`)
-  assert(item.cat?.cat_name, `홈쇼핑 ${index + 1}위의 분류 정보가 없습니다.`)
+function getTopBroadcasts(payload, label) {
+  assert(payload && typeof payload === 'object', `${label} 응답 형식이 올바르지 않습니다.`)
+  assert(Array.isArray(payload.list), `${label} 응답에 방송 목록이 없습니다.`)
+  assert(payload.mask !== true, `${label} 수치가 잠겨 있습니다. 로그인 쿠키를 갱신해 주세요.`)
+  assert(payload.list.length > 0, `${label} 방송이 한 건도 없습니다.`)
+  return payload.list.slice(0, MAX_BROADCASTS)
+}
 
-  return {
-    id: item.hsshow_id,
+function createCategoryLookup(cats) {
+  assert(cats && typeof cats === 'object' && !Array.isArray(cats), '카테고리 응답 형식이 올바르지 않습니다.')
+  return cats
+}
+
+function resolveCategoryName(categories, cid) {
+  const category = categories[String(cid)]
+  assert(category, `카테고리 ID ${cid}를 찾을 수 없습니다.`)
+
+  const parent = category.pid ? categories[String(category.pid)] : category
+  return requireString(parent?.name ?? category.name, `카테고리 ${cid} 이름`)
+}
+
+function normalizeLive(items, categories) {
+  return items.map((item, index) => ({
+    id: requireString(item.objectID, `라방 ${index + 1} ID`),
     rank: index + 1,
-    title: item.hsshow_title.trim(),
-    channel: item.platform_name,
-    category: item.cat.cat_name,
-    broadcastAt: item.hsshow_datetime_start,
-    audienceMetric: item.visit_cnt,
-    salesCount: item.sales_cnt,
-    revenue: item.sales_amt,
-    productCount: item.item_cnt,
-  }
+    title: requireString(item.title, `라방 ${index + 1} 제목`),
+    channel: requireString(
+      item.platform_name ?? LIVE_PLATFORM_NAMES[item.platform_id],
+      `라방 ${index + 1} 플랫폼 이름`,
+    ),
+    category: resolveCategoryName(categories, item.cid),
+    broadcastAt: requireDateTime(item.datetime_start, `라방 ${index + 1} 방송시간`, /^\d{10}$/),
+    audienceMetric: requireNumber(item.visit_cnt, `라방 ${index + 1} 조회수`),
+    salesCount: requireNumber(item.sales_cnt, `라방 ${index + 1} 판매량`),
+    revenue: requireNumber(item.sales_amt, `라방 ${index + 1} 매출액`),
+    productCount: requireNumber(item.product_cnt, `라방 ${index + 1} 상품수`),
+  }))
+}
+
+function normalizeHomeShopping(items) {
+  return items.map((item, index) => ({
+    id: requireString(item.hsshow_id, `홈쇼핑 ${index + 1} ID`),
+    rank: index + 1,
+    title: requireString(item.hsshow_title, `홈쇼핑 ${index + 1} 제목`),
+    channel: requireString(item.platform_name, `홈쇼핑 ${index + 1} 플랫폼 이름`),
+    category: requireString(item.cat?.cat_name, `홈쇼핑 ${index + 1} 분류`),
+    broadcastAt: requireDateTime(
+      item.hsshow_datetime_start,
+      `홈쇼핑 ${index + 1} 방송시간`,
+      /^\d{12}$/,
+    ),
+    // 원본 과제 페이지도 홈쇼핑 시청률은 숫자 대신 준비 중 상태로 표시합니다.
+    audienceMetric: null,
+    salesCount: requireNumber(item.sales_cnt, `홈쇼핑 ${index + 1} 판매량`),
+    revenue: requireNumber(item.sales_amt, `홈쇼핑 ${index + 1} 매출액`),
+    productCount: requireNumber(item.item_cnt, `홈쇼핑 ${index + 1} 상품수`),
+  }))
 }
 
 function validateUniqueIds(broadcasts) {
@@ -111,16 +142,35 @@ function validateUniqueIds(broadcasts) {
   assert(new Set(ids).size === ids.length, '방송 ID가 중복되었습니다.')
 }
 
+async function saveOutput(output) {
+  const outputDirectory = dirname(OUTPUT_PATH)
+  const temporaryPath = `${OUTPUT_PATH}.${process.pid}.tmp`
+
+  await mkdir(outputDirectory, { recursive: true })
+
+  try {
+    await writeFile(temporaryPath, `${JSON.stringify(output, null, 2)}\n`, 'utf8')
+    await rename(temporaryPath, OUTPUT_PATH)
+  } finally {
+    await rm(temporaryPath, { force: true })
+  }
+}
+
 async function main() {
-  const [livePage, homeShoppingPage] = await Promise.all([
-    fetchPageProps('lb'),
-    fetchPageProps('hs'),
+  const cookie = loadCookie()
+  const request = createApiClient(cookie, loadUserAgent())
+
+  const [livePayload, homeShoppingPayload, gnbPayload] = await Promise.all([
+    request('/assignment/list', { type: 'lb' }),
+    request('/assignment/list', { type: 'hs' }),
+    request('/home/gnb'),
   ])
 
-  const live = livePage.list.slice(0, MAX_BROADCASTS).map(normalizeLive)
-  const homeShopping = homeShoppingPage.list
-    .slice(0, MAX_BROADCASTS)
-    .map(normalizeHomeShopping)
+  const liveItems = getTopBroadcasts(livePayload, '라방')
+  const homeShoppingItems = getTopBroadcasts(homeShoppingPayload, '홈쇼핑')
+  const categories = createCategoryLookup(gnbPayload.cats)
+  const live = normalizeLive(liveItems, categories)
+  const homeShopping = normalizeHomeShopping(homeShoppingItems)
 
   validateUniqueIds([...live, ...homeShopping])
 
@@ -128,19 +178,22 @@ async function main() {
     metadata: {
       source: SOURCE_URL,
       collectedAt: new Date().toISOString(),
+      method: 'authenticated-internal-api',
     },
     live,
     homeShopping,
   }
 
-  await mkdir(dirname(OUTPUT_PATH), { recursive: true })
-  await writeFile(OUTPUT_PATH, `${JSON.stringify(output, null, 2)}\n`, 'utf8')
+  // 검증이 끝난 결과만 원자적으로 교체해 실패 시 기존 JSON을 보존합니다.
+  await saveOutput(output)
 
   console.log(`라방 ${live.length}개와 홈쇼핑 ${homeShopping.length}개를 저장했습니다.`)
   console.log(`출력: ${OUTPUT_PATH}`)
 }
 
 main().catch((error) => {
-  console.error(`데이터 수집 실패: ${error.message}`)
+  const message = error instanceof Error ? error.message : String(error)
+  console.error(`데이터 수집 실패: ${message}`)
+  console.error('기존 broadcasts.json은 변경하지 않았습니다.')
   process.exitCode = 1
 })

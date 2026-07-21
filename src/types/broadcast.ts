@@ -17,6 +17,7 @@ export interface BroadcastData {
   metadata: {
     source: string
     collectedAt: string
+    method?: string
   }
   live: Broadcast[]
   homeShopping: Broadcast[]
