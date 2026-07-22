@@ -8,6 +8,7 @@
     "collect:data": "node scripts/collect-broadcasts.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "test": "vitest run",
     "preview": "vite preview"
   },
   "engines": {
@@ -28,6 +29,7 @@
     "globals": "^17.4.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.57.0",
-    "vite": "^8.1.5"
+    "vite": "^8.1.5",
+    "vitest": "^4.1.10"
   }
 }
