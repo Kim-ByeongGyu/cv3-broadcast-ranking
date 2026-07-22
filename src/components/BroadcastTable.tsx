@@ -1,10 +1,19 @@
-import type { Broadcast } from '../types/broadcast'
+import { BROADCAST_TYPE_META } from '../constants/broadcastTypes'
+import type { Broadcast, BroadcastType } from '../types/broadcast'
 
 interface BroadcastTableProps {
+  type: BroadcastType
   broadcasts: Broadcast[]
 }
 
 const weekdays = ['일', '월', '화', '수', '목', '금', '토']
+const compactUnits = [
+  { value: 10_000_000_000_000_000, symbol: '경' },
+  { value: 1_000_000_000_000, symbol: '조' },
+  { value: 100_000_000, symbol: '억' },
+  { value: 10_000, symbol: '만' },
+  { value: 1, symbol: '' },
+]
 
 function parseBroadcastAt(value: string) {
   const normalized = value.length === 10 ? `20${value}` : value
@@ -22,35 +31,33 @@ function parseBroadcastAt(value: string) {
   }
 }
 
-function formatCount(value: number | null) {
-  if (value === null) return '-'
-  if (value < 100_000) return value.toLocaleString('ko-KR')
-
-  const compact = (value / 10_000).toFixed(1).replace(/\.0$/, '')
-  return `${compact}만`
-}
-
-function formatRevenue(value: number | null) {
+function formatMetric(value: number | null) {
   if (value === null) return '-'
 
-  const tenThousands = value / 10_000
-  const maximumFractionDigits = tenThousands < 10 ? 2 : tenThousands < 100 ? 1 : 0
+  const unit =
+    compactUnits.find(({ value: unitValue }) => unitValue <= Math.abs(value)) ??
+    compactUnits[compactUnits.length - 1]
+  const compactValue = value / unit.value
+  const maximumFractionDigits = compactValue < 10 ? 2 : compactValue < 100 ? 1 : 0
+  const roundedValue = Number(compactValue.toFixed(maximumFractionDigits))
 
-  return `${tenThousands.toLocaleString('ko-KR', { maximumFractionDigits })}만`
+  return `${roundedValue.toLocaleString('ko-KR')}${unit.symbol}`
 }
 
-export function BroadcastTable({ broadcasts }: BroadcastTableProps) {
+export function BroadcastTable({ type, broadcasts }: BroadcastTableProps) {
+  const { label, audienceLabel } = BROADCAST_TYPE_META[type]
+
   return (
     <div className="table-container">
       <table className="broadcast-table">
-        <caption className="sr-only">라방 방송 순위</caption>
+        <caption className="sr-only">{label} 방송 순위</caption>
         <thead>
           <tr>
             <th scope="col">순위</th>
             <th scope="col">방송정보</th>
             <th scope="col">분류</th>
             <th scope="col">방송시간</th>
-            <th scope="col">조회수</th>
+            <th scope="col">{audienceLabel}</th>
             <th scope="col">판매량</th>
             <th scope="col">매출액</th>
             <th scope="col">상품수</th>
@@ -76,9 +83,11 @@ export function BroadcastTable({ broadcasts }: BroadcastTableProps) {
                     <span>{broadcastAt.time}</span>
                   </time>
                 </td>
-                <td>{formatCount(broadcast.audienceMetric)}</td>
-                <td>{formatCount(broadcast.salesCount)}</td>
-                <td>{formatRevenue(broadcast.revenue)}</td>
+                <td className={broadcast.audienceMetric === null ? 'metric-unavailable' : undefined}>
+                  {formatMetric(broadcast.audienceMetric)}
+                </td>
+                <td>{formatMetric(broadcast.salesCount)}</td>
+                <td>{formatMetric(broadcast.revenue)}</td>
                 <td>{broadcast.productCount.toLocaleString('ko-KR')}</td>
               </tr>
             )
